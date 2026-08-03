@@ -16,6 +16,7 @@ import { StackSection } from "@/components/report/stack-section";
 import { ResponsivePreviewSection } from "@/components/report/responsive-preview-section";
 import { MetricsSection } from "@/components/report/metrics-section";
 import { StructureSection } from "@/components/report/structure-section";
+import { ExportDocButton } from "@/components/report/export-doc-button";
 import type { SiteReport } from "@/types/report";
 
 const REPORT_STORAGE_KEY = "sitescope:report";
@@ -77,6 +78,7 @@ export default function ReportPage() {
         />
         <MetricsSection metrics={report.metrics} />
         <StructureSection structure={report.structure} />
+        <ExportDocButton report={report} />
       </main>
 
       <Footer />

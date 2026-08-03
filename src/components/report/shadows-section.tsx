@@ -4,6 +4,11 @@ import type { ShadowSample } from "@/types/report";
 export function ShadowsSection({ shadows }: { shadows: ShadowSample[] }) {
   return (
     <Section id="shadows" index={5} title="Shadows" description="Sombras detectadas na interface.">
+      {shadows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nenhuma sombra explícita encontrada no CSS público do site.
+        </p>
+      ) : (
       <div className="flex flex-wrap gap-8">
         {shadows.map((shadow) => (
           <div key={shadow.label} className="flex flex-col items-center gap-3">
@@ -17,6 +22,7 @@ export function ShadowsSection({ shadows }: { shadows: ShadowSample[] }) {
           </div>
         ))}
       </div>
+      )}
     </Section>
   );
 }

@@ -6,6 +6,8 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { TypewriterHeading } from "@/components/typewriter-heading";
+import ConstellationGrid from "@/components/ui/constellation-grid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { normalizeUrl } from "@/lib/mock";
@@ -53,16 +55,25 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <Navbar />
+      <Navbar showNewAnalysis={false} />
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10"
+          className="pointer-events-none absolute inset-0 -z-20"
           style={{
             background:
               "radial-gradient(50% 40% at 50% 0%, color-mix(in oklch, var(--primary), transparent 90%), transparent)",
+          }}
+        />
+        <ConstellationGrid className="pointer-events-none absolute inset-0 -z-10" />
+        {/* Scrim: escurece de leve a constelação atrás do texto para manter a leitura. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-[5]"
+          style={{
+            background:
+              "radial-gradient(ellipse 58% 62% at 50% 47%, color-mix(in oklch, var(--background), transparent 22%), color-mix(in oklch, var(--background), transparent 62%) 55%, transparent 82%)",
           }}
         />
 
@@ -89,11 +100,7 @@ export default function HomePage() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col gap-5"
           >
-            <h1 className="text-balance text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">
-              Understand any
-              <br />
-              website in seconds.
-            </h1>
+            <TypewriterHeading />
             <p className="mx-auto max-w-md text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
               Cole uma URL e receba um relatório visual completo sobre design,
               estrutura e tecnologias — sem instalar nada.

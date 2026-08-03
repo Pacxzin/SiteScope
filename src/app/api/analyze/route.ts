@@ -1,16 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
-import { generateMockReport } from "@/lib/mock";
+import { NextResponse } from "next/server";
+import { analyzeSite, AnalyzeError } from "@/lib/analyze";
 
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+// Precisa do runtime Node (fetch de sites arbitrários + parsing) e nunca é cacheado.
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   let url: unknown;
 
   try {
     const body = await request.json();
-    url = body?.url;
+    url = (body as { url?: unknown })?.url;
   } catch {
     return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
   }
@@ -20,10 +21,16 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const report = generateMockReport(url);
-    await delay(800);
+    const report = await analyzeSite(url);
     return NextResponse.json(report);
-  } catch {
-    return NextResponse.json({ error: "URL inválida. Verifique e tente novamente." }, { status: 400 });
+  } catch (error) {
+    if (error instanceof AnalyzeError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error("[analyze] erro inesperado:", error);
+    return NextResponse.json(
+      { error: "Não foi possível analisar o site. Tente novamente." },
+      { status: 500 },
+    );
   }
 }
