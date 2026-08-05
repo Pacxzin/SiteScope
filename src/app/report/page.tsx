@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ReportNav } from "@/components/report/report-nav";
 import { HeroSection } from "@/components/report/hero-section";
+import { AiSlopSection } from "@/components/report/ai-slop-section";
 import { ColorsSection } from "@/components/report/colors-section";
 import { TypographySection } from "@/components/report/typography-section";
 import { SpacingSection } from "@/components/report/spacing-section";
@@ -16,7 +17,8 @@ import { StackSection } from "@/components/report/stack-section";
 import { ResponsivePreviewSection } from "@/components/report/responsive-preview-section";
 import { MetricsSection } from "@/components/report/metrics-section";
 import { StructureSection } from "@/components/report/structure-section";
-import { ExportDocButton } from "@/components/report/export-doc-button";
+import { ExportSection } from "@/components/report/export-section";
+import { DocumentationSection } from "@/components/report/documentation-section";
 import type { SiteReport } from "@/types/report";
 
 const REPORT_STORAGE_KEY = "sitescope:report";
@@ -64,6 +66,7 @@ export default function ReportPage() {
 
       <main className="flex-1">
         <HeroSection report={report} />
+        {report.aiSlop ? <AiSlopSection aiSlop={report.aiSlop} /> : null}
         <ColorsSection colors={report.colors} />
         <TypographySection typography={report.typography} />
         <SpacingSection spacing={report.spacing} />
@@ -78,7 +81,8 @@ export default function ReportPage() {
         />
         <MetricsSection metrics={report.metrics} />
         <StructureSection structure={report.structure} />
-        <ExportDocButton report={report} />
+        <ExportSection report={report} />
+        <DocumentationSection report={report} />
       </main>
 
       <Footer />

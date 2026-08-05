@@ -4,6 +4,7 @@ import { fetchSite, fetchStylesheets } from "./fetch";
 import { parseHtml } from "./html";
 import { extractFromCss, parseGoogleFonts } from "./css";
 import { detectStack } from "./stack";
+import { detectAiSlop } from "./ai-slop";
 
 export { AnalyzeError } from "./errors";
 
@@ -26,6 +27,15 @@ export async function analyzeSite(rawUrl: string): Promise<SiteReport> {
   const css = extractFromCss(combinedCss, googleFonts);
   const { framework, stack } = detectStack(html, headers, parsed.generator, css.usesTailwind);
 
+  const aiSlop = detectAiSlop({
+    html,
+    css: combinedCss,
+    generator: parsed.generator,
+    colors: css.colors,
+    typography: css.typography,
+    usesTailwind: css.usesTailwind,
+  });
+
   return {
     site: {
       name: parsed.name,
@@ -45,5 +55,6 @@ export async function analyzeSite(rawUrl: string): Promise<SiteReport> {
     screenshots: SCREENSHOT_FRAMES,
     metrics: parsed.metrics,
     structure: parsed.structure,
+    aiSlop,
   };
 }
