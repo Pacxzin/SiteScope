@@ -19,9 +19,13 @@ export interface FetchedSite {
   headers: Record<string, string>;
 }
 
-/** Bloqueia hosts locais/privados para reduzir superfície de SSRF. */
-function assertPublicHost(hostname: string): void {
-  const host = hostname.toLowerCase();
+/**
+ * True se o host é local/privado/link-local (inclui metadata de cloud).
+ * Cobre nomes reservados e literais de IPv4 privados — não resolve DNS
+ * (rebind fica como limitação conhecida).
+ */
+export function isPrivateHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
 
   if (
     host === "localhost" ||
@@ -31,22 +35,29 @@ function assertPublicHost(hostname: string): void {
     host === "0.0.0.0" ||
     host === "::1"
   ) {
-    throw new AnalyzeError("Não é possível analisar endereços locais.", 400);
+    return true;
   }
 
   // Literais de IP em faixas privadas / link-local / metadata de cloud.
   const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (ipv4) {
     const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
-    const isPrivate =
+    return (
       a === 10 ||
       a === 127 ||
       (a === 169 && b === 254) || // link-local (inclui 169.254.169.254)
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168);
-    if (isPrivate) {
-      throw new AnalyzeError("Não é possível analisar endereços privados.", 400);
-    }
+      (a === 192 && b === 168)
+    );
+  }
+
+  return false;
+}
+
+/** Bloqueia hosts locais/privados para reduzir superfície de SSRF. */
+function assertPublicHost(hostname: string): void {
+  if (isPrivateHost(hostname)) {
+    throw new AnalyzeError("Não é possível analisar endereços locais ou privados.", 400);
   }
 }
 

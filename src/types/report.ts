@@ -34,6 +34,8 @@ export interface ShadowSample {
 export interface ScreenshotFrame {
   width: number;
   height: number;
+  /** URL do screenshot real (rota /api/screenshot). Ausente = usa mockup. */
+  src?: string;
 }
 
 export interface Screenshots {

@@ -1,5 +1,5 @@
 import { Section } from "@/components/ui/section";
-import { SiteMockupFrame } from "@/components/report/site-mockup-frame";
+import { ScreenshotImage } from "@/components/report/screenshot-image";
 import type { ColorPalette, Screenshots, SiteInfo } from "@/types/report";
 
 const DEVICES: { key: keyof Screenshots; label: string }[] = [
@@ -22,7 +22,7 @@ export function ResponsivePreviewSection({
       id="responsive-preview"
       index={8}
       title="Responsive Preview"
-      description="Prévia estilizada de como o site se adapta a diferentes telas."
+      description="Screenshots reais do site em desktop, tablet e mobile."
     >
       <div className="grid gap-8 sm:grid-cols-3">
         {DEVICES.map(({ key, label }) => {
@@ -30,7 +30,8 @@ export function ResponsivePreviewSection({
           return (
             <div key={key} className="flex flex-col gap-3">
               <span className="text-xs text-muted-foreground">{label}</span>
-              <SiteMockupFrame
+              <ScreenshotImage
+                src={frame.src}
                 site={site}
                 colors={colors}
                 width={frame.width}

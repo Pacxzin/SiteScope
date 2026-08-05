@@ -1,5 +1,5 @@
 import type { SiteReport } from "@/types/report";
-import { SiteMockupFrame } from "@/components/report/site-mockup-frame";
+import { ScreenshotImage } from "@/components/report/screenshot-image";
 import { ScoreRing } from "@/components/report/score-ring";
 
 export function HeroSection({ report }: { report: SiteReport }) {
@@ -44,12 +44,14 @@ export function HeroSection({ report }: { report: SiteReport }) {
           </p>
         </div>
 
-        <SiteMockupFrame
+        <ScreenshotImage
+          src={screenshots.desktop.src}
           site={site}
           colors={colors}
           width={screenshots.desktop.width}
           height={screenshots.desktop.height}
           className="shadow-lifted rounded-2xl"
+          eager
         />
       </div>
     </div>
