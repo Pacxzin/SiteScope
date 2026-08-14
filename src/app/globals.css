@@ -131,6 +131,32 @@
   html {
     @apply font-sans scroll-smooth;
   }
+
+  /*
+   * O autofill do Chrome/Edge pinta um fundo azul-claro via estilo interno que
+   * ignora `background-color`. Dois truques combinados o neutralizam:
+   * - `background-clip: text` recorta esse fundo ao texto (some da caixa);
+   * - a transição absurdamente longa impede que ele seja aplicado no repaint.
+   */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    transition: background-color 600000s 0s, color 600000s 0s;
+  }
+
+  /* Firefox usa o seletor padrão e respeita background-color normalmente. */
+  input:autofill,
+  textarea:autofill {
+    background-color: transparent;
+    color: var(--foreground);
+  }
 }
 
 @layer utilities {
