@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ReportNav } from "@/components/report/report-nav";
 import { HeroSection } from "@/components/report/hero-section";
+import { BestPracticesSection } from "@/components/report/best-practices-section";
 import { AiSlopSection } from "@/components/report/ai-slop-section";
 import { ColorsSection } from "@/components/report/colors-section";
 import { TypographySection } from "@/components/report/typography-section";
@@ -66,6 +67,9 @@ export default function ReportPage() {
 
       <main className="flex-1">
         <HeroSection report={report} />
+        {report.bestPractices ? (
+          <BestPracticesSection bestPractices={report.bestPractices} />
+        ) : null}
         {report.aiSlop ? <AiSlopSection aiSlop={report.aiSlop} /> : null}
         <ColorsSection colors={report.colors} />
         <TypographySection typography={report.typography} />

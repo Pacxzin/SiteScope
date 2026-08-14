@@ -26,8 +26,13 @@ export function HeroSection({ report }: { report: SiteReport }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-5">
-            <ScoreRing score={site.score} />
+          <div className="flex items-start gap-8">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs tracking-wide text-muted-foreground uppercase">
+                Boas práticas
+              </span>
+              <ScoreRing score={site.score} />
+            </div>
             <div className="flex flex-col gap-2">
               <span className="text-xs tracking-wide text-muted-foreground uppercase">
                 Framework principal

@@ -99,7 +99,7 @@ export function exportReportPdf(report: SiteReport): void {
   y += 28;
   text(report.site.domain, margin, { size: 11, color: MUTED });
   y += 18;
-  const metaLine = `Framework: ${report.site.framework}     ·     Score: ${report.site.score}/100     ·     ${dateStr}`;
+  const metaLine = `Framework: ${report.site.framework}     ·     Boas práticas: ${report.site.score}/100     ·     ${dateStr}`;
   text(metaLine, margin, { size: 9, color: MUTED });
   y += 16;
   const urlLines = doc.splitTextToSize(report.site.url, contentW);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
+  { id: "best-practices", label: "Boas práticas" },
   { id: "ai-slop", label: "AI Slop" },
   { id: "colors", label: "Colors" },
   { id: "typography", label: "Typography" },
