@@ -74,6 +74,25 @@ export interface AiSlopReport {
   signals: AiSignal[];
 }
 
+export interface BestPracticeCheck {
+  /** Rótulo curto do critério. */
+  label: string;
+  /** O que exatamente foi verificado na página. */
+  description: string;
+  /** 0 = falhou, 1 = passou. Valores no meio são parciais (ex.: alt nas imagens). */
+  passed: number;
+  /** Pontos que o critério vale. Os dez somam 100. */
+  weight: number;
+  /** Evidência concreta, quando existe (ex.: "12 de 18 imagens têm alt"). */
+  detail?: string;
+}
+
+export interface BestPractices {
+  /** 0–100: soma dos pesos dos critérios atendidos. */
+  score: number;
+  checks: BestPracticeCheck[];
+}
+
 export interface SiteReport {
   site: SiteInfo;
   colors: ColorPalette;
@@ -88,4 +107,6 @@ export interface SiteReport {
   structure: string[];
   /** Detector de "AI slop" — ausente em relatórios legados (mock). */
   aiSlop?: AiSlopReport;
+  /** Detalhamento do score de boas práticas — ausente em relatórios legados (mock). */
+  bestPractices?: BestPractices;
 }

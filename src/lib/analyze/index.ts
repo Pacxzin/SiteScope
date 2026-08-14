@@ -63,5 +63,6 @@ export async function analyzeSite(rawUrl: string): Promise<SiteReport> {
     metrics: parsed.metrics,
     structure: parsed.structure,
     aiSlop,
+    bestPractices: parsed.bestPractices,
   };
 }

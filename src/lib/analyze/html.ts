@@ -1,7 +1,8 @@
 import * as cheerio from "cheerio";
 import type { Metrics } from "@/types/report";
 import { COMPONENT_CATALOG } from "@/lib/constants";
-import { computeScore } from "./score";
+import type { BestPractices } from "@/types/report";
+import { analyzeBestPractices } from "./score";
 
 export interface ParsedHtml {
   /** Metadados do site. */
@@ -10,6 +11,8 @@ export interface ParsedHtml {
   favicon: string;
   generator: string;
   score: number;
+  /** Detalhamento por trás do score, para a seção de boas práticas. */
+  bestPractices: BestPractices;
   /** Contagens reais do DOM. */
   metrics: Metrics;
   components: string[];
@@ -108,20 +111,31 @@ export function parseHtml(html: string, finalUrl: string): ParsedHtml {
     images: $("img").length,
   };
 
-  // Score: sinais reais de boas práticas observados na página.
+  // Boas práticas: sinais reais observados na página, com a evidência de cada um.
   const imagesWithAlt = $("img[alt]").length;
-  const score = computeScore({
-    https: new URL(finalUrl).protocol === "https:",
-    hasTitle: title.length > 0,
-    hasDescription: Boolean($('meta[name="description"]').attr("content")),
-    hasViewport: Boolean($('meta[name="viewport"]').attr("content")),
-    hasLang: Boolean($("html").attr("lang")),
-    hasH1: $("h1").length > 0,
-    hasFavicon: Boolean(iconHref),
-    hasOpenGraph: Boolean($('meta[property="og:title"]').attr("content") || $('meta[property="og:image"]').attr("content")),
-    imageAltRatio: metrics.images === 0 ? 1 : imagesWithAlt / metrics.images,
-    leanScripts: metrics.scripts <= 40,
-  });
+  const bestPractices = analyzeBestPractices(
+    {
+      https: new URL(finalUrl).protocol === "https:",
+      hasTitle: title.length > 0,
+      hasDescription: Boolean($('meta[name="description"]').attr("content")),
+      hasViewport: Boolean($('meta[name="viewport"]').attr("content")),
+      hasLang: Boolean($("html").attr("lang")),
+      hasH1: $("h1").length > 0,
+      hasFavicon: Boolean(iconHref),
+      hasOpenGraph: Boolean($('meta[property="og:title"]').attr("content") || $('meta[property="og:image"]').attr("content")),
+      imageAltRatio: metrics.images === 0 ? 1 : imagesWithAlt / metrics.images,
+      leanScripts: metrics.scripts <= 40,
+    },
+    {
+      hasLang: $("html").attr("lang") ? `lang="${$("html").attr("lang")}"` : undefined,
+      hasH1: `${$("h1").length} elemento(s) <h1> na página`,
+      imageAltRatio:
+        metrics.images === 0
+          ? "Nenhuma imagem na página"
+          : `${imagesWithAlt} de ${metrics.images} imagens têm alt`,
+      leanScripts: `${metrics.scripts} scripts carregados`,
+    }
+  );
 
   // CSS embutido: tags <style> + atributos style="".
   const styleTags = $("style")
@@ -153,7 +167,8 @@ export function parseHtml(html: string, finalUrl: string): ParsedHtml {
     domain,
     favicon,
     generator,
-    score,
+    score: bestPractices.score,
+    bestPractices,
     metrics,
     components: detectComponents($),
     structure: detectStructure($),
