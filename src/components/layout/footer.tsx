@@ -1,21 +1,18 @@
-import { Logo } from "@/components/ui/logo";
-
 export function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-4 px-6 py-10 text-xs text-muted-foreground sm:grid-cols-3">
-        <div className="flex items-center justify-center gap-2 sm:justify-self-start">
-          <Logo size={20} className="text-foreground/80" />
-          <span className="font-medium text-foreground/80">SiteScope</span>
-        </div>
-        <span className="text-center text-muted-foreground/70 sm:justify-self-center">
+      <div className="mx-auto flex w-full max-w-5xl flex-col flex-wrap items-center justify-center gap-1.5 px-6 py-6 text-center text-xs text-muted-foreground sm:flex-row sm:gap-3">
+        <span className="text-muted-foreground/70">
           Entenda o design, a estrutura e a stack de qualquer site em segundos.
+        </span>
+        <span aria-hidden className="hidden text-muted-foreground/30 sm:inline">
+          ·
         </span>
         <a
           href="https://pacxzin.github.io/Portfolio/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-center transition-colors duration-150 hover:text-foreground sm:justify-self-end sm:text-right"
+          className="transition-colors duration-150 hover:text-foreground"
         >
           Feito por Leonardo Pacífico de Medeiros
         </a>

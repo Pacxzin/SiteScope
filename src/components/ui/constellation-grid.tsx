@@ -132,12 +132,12 @@ export default function ConstellationGrid({ className }: { className?: string })
       mouse.vy = (mouse.y - mouse.prevY) / (dt * 1000 || 1);
       mouse.prevX = mouse.x;
       mouse.prevY = mouse.y;
-      const speed = Math.sqrt(mouse.vx * mouse.vx + mouse.vy * mouse.vy);
+      const speed = Math.min(Math.sqrt(mouse.vx * mouse.vx + mouse.vy * mouse.vy), 40);
 
       ctx.clearRect(0, 0, width, height);
 
-      const SPRING_K = 8;
-      const DAMPING = 0.9;
+      const SPRING_K = 5;
+      const DAMPING = 0.82;
       for (const n of nodes) {
         n.pulse += dt * 1.6;
         const dx = mouse.x - n.x;
@@ -145,7 +145,7 @@ export default function ConstellationGrid({ className }: { className?: string })
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < mouse.radius && dist > 0) {
           const power = 1 - dist / mouse.radius;
-          const force = power * (480 + speed * 45);
+          const force = power * (380 + speed * 30);
           const angle = Math.atan2(dy, dx);
           n.vx -= Math.cos(angle) * force * dt;
           n.vy -= Math.sin(angle) * force * dt;
@@ -164,24 +164,29 @@ export default function ConstellationGrid({ className }: { className?: string })
         const dx = mouse.x - n.x;
         const dy = mouse.y - n.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        const isNear = dist < mouse.radius;
-        const baseAlpha = isNear ? 0.9 : 0.25 + Math.sin(n.pulse) * 0.1;
-        ctx.fillStyle = `rgba(${isNear ? ACCENT_COLOR : NODE_COLOR}, ${baseAlpha})`;
-        const r = isNear ? n.radius * 1.8 : n.radius + Math.sin(n.pulse) * 0.3;
+        const proximity = Math.max(0, Math.min(1, 1 - dist / mouse.radius));
+        const ease = proximity * proximity * (3 - 2 * proximity); // smoothstep, sem "pop"
+
+        const restAlpha = 0.25 + Math.sin(n.pulse) * 0.1;
+        const alpha = restAlpha + (0.9 - restAlpha) * ease;
+        ctx.fillStyle = `rgba(${NODE_COLOR}, ${alpha})`;
+        const restR = n.radius + Math.sin(n.pulse) * 0.3;
+        const r = restR + (n.radius * 1.8 - restR) * ease;
         ctx.beginPath();
         ctx.arc(n.x, n.y, Math.max(0.5, r), 0, Math.PI * 2);
         ctx.fill();
 
         if (dist < 90) {
+          const edgeFade = Math.min(1, (90 - dist) / 20);
           const ring = ((n.pulse * 16) % 30) + 4;
-          const ringAlpha = (1 - ring / 34) * 0.28;
+          const ringAlpha = (1 - ring / 34) * 0.28 * edgeFade;
           ctx.strokeStyle = `rgba(${ACCENT_COLOR}, ${ringAlpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(n.x, n.y, ring, 0, Math.PI * 2);
           ctx.stroke();
           ctx.font = "8px ui-monospace, SFMono-Regular, Consolas, monospace";
-          ctx.fillStyle = `rgba(${ACCENT_COLOR}, 0.55)`;
+          ctx.fillStyle = `rgba(${ACCENT_COLOR}, ${0.55 * edgeFade})`;
           ctx.fillText(n.label, n.x + 10, n.y - 10);
         }
       }
